@@ -1,0 +1,31 @@
+<section class="command-panel">
+  <h2>gastos / ingresos</h2>
+  <form method="post" action="/tx/create?start={{ start.isoformat() }}" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <select name="kind"><option value="expense">gasto -</option><option value="income">ingreso +</option></select>
+    <input name="amount" inputmode="decimal" placeholder="$0.00" required>
+    <input name="category" placeholder="categoría" required>
+    <input name="description" placeholder="detalle" required>
+    <input name="date" type="date" value="{{ today.isoformat() }}" required>
+    <button type="submit">agregar</button>
+  </form>
+  <div class="crud-list">
+    {% for r in tx %}
+    <article>
+      <form method="post" action="/tx/{{ r.id }}/edit?start={{ start.isoformat() }}" class="line-form compact">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <select name="kind"><option value="expense" {% if r.kind=='expense' %}selected{% endif %}>gasto</option><option value="income" {% if r.kind=='income' %}selected{% endif %}>ingreso</option></select>
+        <input name="amount" value="{{ r.amount_cents|decimal_amount }}">
+        <input name="category" value="{{ r.category }}">
+        <input name="description" value="{{ r.description }}">
+        <input name="date" type="date" value="{{ r.date }}"{% if r.is_fixed %} min="{{ month_first }}" max="{{ month_last }}" title="El pago debe permanecer en su mes"{% endif %}>
+        <button type="submit">guardar</button>
+      </form>
+      <form method="post" action="/tx/{{ r.id }}/delete?start={{ start.isoformat() }}">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button class="danger" type="submit">borrar</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+</section>

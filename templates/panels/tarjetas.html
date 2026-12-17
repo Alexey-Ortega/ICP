@@ -1,0 +1,70 @@
+<section class="command-panel">
+  <h2>tarjetas · compras y pagos</h2>
+  <p class="note">Usa un alias, el límite y los días de corte/pago. No captures números de tarjeta ni credenciales.</p>
+  <form method="post" action="/cards/create?start={{ start.isoformat() }}" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <label>Alias<input name="alias" maxlength="60" placeholder="Banco · azul" required></label>
+    <label>Límite<input name="limit" inputmode="decimal" placeholder="$0.00" required></label>
+    <label>Día de corte<input name="cutoff_day" type="number" min="1" max="31" required></label>
+    <label>Día de pago<input name="payment_day" type="number" min="1" max="31" required></label>
+    <button type="submit">agregar tarjeta</button>
+  </form>
+
+  {% for card in cards %}
+  <article class="planning-card">
+    <h3>{{ card.row.alias }}</h3>
+    <dl class="summary-list">
+      <dt>Límite</dt><dd>{{ card.row.limit_cents|money }}</dd>
+      <dt>Saldo pendiente</dt><dd>{{ card.outstanding|money }}</dd>
+      <dt>Disponible en tarjeta</dt><dd>{{ card.available_limit|money }}</dd>
+      <dt>Corte / pago</dt><dd>{{ card.row.cutoff_day }} / {{ card.row.payment_day }}</dd>
+    </dl>
+    <form method="post" action="/cards/{{ card.row.id }}/edit?start={{ start.isoformat() }}" class="line-form compact">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Alias<input name="alias" maxlength="60" value="{{ card.row.alias }}" required></label>
+      <label>Límite<input name="limit" inputmode="decimal" value="{{ card.row.limit_cents|decimal_amount }}" required></label>
+      <label>Corte<input name="cutoff_day" type="number" min="1" max="31" value="{{ card.row.cutoff_day }}" required></label>
+      <label>Pago<input name="payment_day" type="number" min="1" max="31" value="{{ card.row.payment_day }}" required></label>
+      <button type="submit">actualizar</button>
+    </form>
+    <form method="post" action="/cards/{{ card.row.id }}/purchase?start={{ start.isoformat() }}" class="line-form">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Compra<input name="description" maxlength="120" placeholder="Monitor" required></label>
+      <label>Total<input name="amount" inputmode="decimal" placeholder="$0.00" required></label>
+      <label>Fecha<input name="purchase_date" type="date" value="{{ today.isoformat() }}" required></label>
+      <label>Meses sin intereses · 1 = compra normal<input name="installment_count" type="number" min="1" max="120" value="1" required></label>
+      <button type="submit">registrar compra</button>
+    </form>
+    <form method="post" action="/cards/{{ card.row.id }}/payment?start={{ start.isoformat() }}" class="line-form compact">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Abono parcial o total<input name="amount" inputmode="decimal" placeholder="$0.00" required></label>
+      <label>Fecha de pago<input name="payment_date" type="date" value="{{ today.isoformat() }}" required></label>
+      <button type="submit">registrar pago</button>
+    </form>
+    <h3>compras pendientes</h3>
+    <ul class="planning-list">
+      {% for purchase in card.purchases %}
+      {% if purchase.outstanding %}
+      <li>{{ purchase.description }} · {{ purchase.outstanding|money }} pendiente
+        {% if purchase.installment_count > 1 %}· MSI {{ purchase.installment_count }} meses{% endif %}
+      </li>
+      {% endif %}
+      {% else %}
+      <li>Sin compras registradas.</li>
+      {% endfor %}
+    </ul>
+    <h3>calendario de pagos pendientes</h3>
+    <ul class="planning-list">
+      {% for item in card.schedule %}
+      <li>{{ item.due_date }} · {{ item.description }} · {{ item.sequence }} ·
+        {{ (item.amount_cents-item.paid_cents)|money }} pendiente
+      </li>
+      {% else %}
+      <li>Sin mensualidades pendientes.</li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% else %}
+  <p class="empty">Todavía no hay tarjetas.</p>
+  {% endfor %}
+</section>

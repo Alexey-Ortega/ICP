@@ -1,0 +1,21 @@
+<section class="command-panel">
+  <h2>respaldos cifrados</h2>
+  <a class="download" href="/backup">descargar respaldo .dbc</a>
+  <form id="restore-form" method="post" action="/restore" enctype="multipart/form-data" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    {% if not dev_access %}
+    <label>Contraseña del respaldo
+      <input type="password" name="password" required>
+    </label>
+    {% endif %}
+    <input type="file" name="file" accept=".dbc,.db,application/octet-stream" required>
+    <button type="submit">restaurar respaldo</button>
+  </form>
+  <p id="restore-feedback" role="status" aria-live="polite"></p>
+  {% if dev_access %}
+  <p>Solo puedes restaurar respaldos de esta instalación de pruebas. Conserva el archivo data/pruebas/session_secret para poder abrirlos.</p>
+  {% else %}
+  <p class="warning">El respaldo solo puede abrirse con su contraseña. No hay recuperación. La restauración crea primero un respaldo cifrado del estado actual e invalida las sesiones.</p>
+  <p>Para restaurar fuera de la aplicación, detén el servidor y ejecuta <code>.venv/bin/python scripts/restore.py /ruta/al/respaldo.dbc</code>. El script solicita las contraseñas de forma oculta; nunca las pongas en la línea de comandos.</p>
+  {% endif %}
+</section>

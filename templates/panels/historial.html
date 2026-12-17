@@ -1,0 +1,13 @@
+<section class="command-panel">
+  <h2>historial de quincenas</h2>
+  <div class="history-list">
+    {% for item in history_periods %}
+    <a href="/app?start={{ item.start.isoformat() }}">
+      <span>{{ item.start.day }}–{{ item.end.day }} · {{ item.start.month|month_es }} {{ item.start.year }}</span>
+      <span>Entró {{ item.income|money }} · Salió {{ item.expenses|money }}</span>
+    </a>
+    {% else %}
+    <p class="empty">Aún no hay movimientos históricos.</p>
+    {% endfor %}
+  </div>
+</section>

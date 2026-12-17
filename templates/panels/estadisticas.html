@@ -1,0 +1,18 @@
+<section class="command-panel journal">
+<h2>Gasto diario</h2>
+<p>{{ start.day }} – {{ end.day }} de {{ end.month|month_es }} {{ end.year }} · sin abonos a metas</p>
+<b class="ink-total" data-counter="{{ consumption }}">{{ consumption|money }}</b>
+{% if peak %}
+<svg class="plot" viewBox="0 0 480 198" role="img" aria-label="Gastos por día. Máximo {{ peak|money }}">
+{% set step=460 / days|length %}
+{% for day,value in days.items() %}
+{% set x=10+step*(loop.index0+0.5) %}
+<path class="bar" style="--lag:{{ loop.index0 * 32 }}ms" stroke="{{ '#a5452b' if value==peak else '#225888' }}" d="M{{ x }} 164 l1 -{{ 138*value/peak }}"><title>Día {{ day }} · {{ value|money }}</title></path>
+<text x="{{ x }}" y="189">{{ day }}</text>
+{% endfor %}
+<path d="M4 165 Q190 162 476 165" fill="none" stroke="#172b48"/>
+</svg>
+<p>Máximo diario · {{ peak|money }} &nbsp; / &nbsp; Mayor categoría · {{ top_category }} ({{ top_amount|money }})</p>
+<details><summary>Ver importes por día</summary>{% for day,value in days.items() %}<p>Día {{ day }} · {{ value|money }}</p>{% endfor %}</details>
+{% else %}<p>Aquí aparecerá tu gráfica al registrar un gasto en esta quincena.</p>{% endif %}
+</section>

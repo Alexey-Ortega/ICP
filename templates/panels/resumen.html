@@ -1,0 +1,41 @@
+<section class="command-panel">
+  <h2>resumen de quincena</h2>
+  <dl class="summary-list">
+    <dt>Estado de la quincena</dt><dd>{% if metrics.state == 'past' %}Pasada{% elif metrics.state == 'future' %}Futura{% else %}Actual{% endif %}</dd>
+    <dt>Saldo inicial acumulado</dt><dd>{{ metrics.opening|money }}</dd>
+    <dt>Entró</dt><dd>{{ income|money }}</dd>
+    <dt>Salió</dt><dd>{{ expense|money }}</dd>
+    <dt>Saldo tras los movimientos</dt><dd>{{ balance|money }}</dd>
+    <dt>Fijos anteriores del mes</dt><dd>{{ metrics.prior_fixed|money }}</dd>
+    <dt>Mensualidades anteriores sin liquidar</dt><dd>{{ metrics.prior_credit|money }}</dd>
+    <dt>Fijos pendientes</dt><dd>{{ metrics.pending_fixed|money }}</dd>
+    <dt>Mensualidades de tarjeta pendientes</dt><dd>{{ metrics.credit_pending|money }}</dd>
+    <dt>Ahorro planificado pendiente</dt><dd>{{ metrics.savings_pending|money }}</dd>
+    <dt>Disponible real</dt><dd class="{% if metrics.available < 0 %}negative{% else %}positive{% endif %}">{{ metrics.available|money }}</dd>
+    <dt>Presupuesto diario restante</dt>
+    <dd>{% if metrics.daily is not none %}{{ metrics.daily|money }} · {{ metrics.days_remaining }} días{% else %}Quincena terminada{% endif %}</dd>
+    <dt>Se fue más en</dt><dd>{{ top_category }} · {{ top_amount|money }}</dd>
+  </dl>
+  <h3>comparativas</h3>
+  <dl class="summary-list">
+    <dt>Salidas vs. quincena anterior</dt><dd>{{ previous_comparison|money }}</dd>
+    <dt>Consumo este mes</dt><dd>{{ month_expense|money }}</dd>
+    <dt>Consumo mes anterior</dt><dd>{{ previous_month_expense|money }}</dd>
+    <dt>Diferencia mensual</dt><dd>{{ month_comparison|money }}</dd>
+    <dt>Promedio diario de consumo</dt><dd>{% if average_daily is not none %}{{ average_daily|money }}{% else %}Sin días transcurridos{% endif %}</dd>
+    <dt>Aportaciones a metas (separadas del consumo)</dt><dd>{{ metrics.goal_contributions|money }}</dd>
+    <dt>Variación de aportaciones vs. quincena anterior</dt><dd>{{ savings_change|money }}</dd>
+    <dt>Ingresos ahorrados</dt><dd>{{ income_saved_percent }}%</dd>
+    <dt>Ahorro acumulado en metas</dt><dd>{{ saved_total|money }}</dd>
+  </dl>
+  <p class="note">Los pagos de fijos y tarjetas ya registrados y los abonos a metas ya están en «Salió»; solo se restan compromisos aún pendientes, sin doble conteo.</p>
+  <h3>presupuestos por categoría</h3>
+  {% for budget in metrics.budgets %}
+  <div class="budget-row {{ budget.level }}">
+    <span>{{ budget.category }}</span>
+    <span>{{ budget.spent_cents|money }} / {{ budget.limit_cents|money }} · {{ budget.percentage }}%</span>
+  </div>
+  {% else %}
+  <p class="empty">Todavía no hay límites de categoría para esta quincena.</p>
+  {% endfor %}
+</section>

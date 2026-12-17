@@ -1,0 +1,25 @@
+<section class="command-panel journal">
+<h2>Cierre de quincena</h2>
+<p>{{ start.day }} – {{ end.day }} de {{ end.month|month_es }} {{ end.year }}</p>
+{% set saved=metrics.goal_contributions %}
+{% set spent=expense-saved %}
+{% set change=spent-(previous_metrics.expenses-previous_metrics.goal_contributions) %}
+{% if entry %}<b class="seal">Corte guardado · {{ entry.recorded }}</b>
+{% if (entry.income,entry.spent,entry.saved)!=(income,spent,saved) %}
+<p>Tu corte anterior registró {{ entry.income|money }} de ingresos, {{ entry.spent|money }} de consumo y {{ entry.saved|money }} de ahorro. Hay cambios desde entonces.</p>{% endif %}{% endif %}
+<p>Saldo inicial {{ metrics.opening|money }} · Cambio en la quincena {{ (income-expense)|money }}</p>
+<h3>Saldo acumulado</h3>
+<b class="ink-total" data-counter="{{ balance }}">{{ balance|money }}</b>
+<p>Entró {{ income|money }} · Consumo {{ spent|money }} · A metas {{ saved|money }}</p>
+{% if previous_metrics.income or previous_metrics.expenses %}
+<p>Consumo frente a la quincena anterior · {{ change|abs|money }} {{ 'más' if change>0 else 'menos' if change<0 else 'de diferencia' }}. Cambio en ahorro · {{ savings_change|money }}.</p>
+{% else %}<p>Sin movimientos en la quincena anterior para comparar.</p>{% endif %}
+{% if start<=today %}
+<form method="post" action="/journal/cierre?start={{ start }}">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>¿Qué quieres repetir o cambiar la próxima quincena?
+<textarea name="note" maxlength="500" rows="3">{{ entry.note if entry else '' }}</textarea></label>
+<button>{{ 'Actualizar' if entry else 'Guardar' }} corte</button>
+<p>Puedes seguir registrando movimientos después del corte.</p>
+</form>{% else %}<p>Podrás guardar el corte cuando empiece la quincena.</p>{% endif %}
+</section>

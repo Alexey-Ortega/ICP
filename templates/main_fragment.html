@@ -1,0 +1,70 @@
+<div class="period-controls">
+  <button hx-get="/app?start={{ move_start_prev }}" hx-target="#app" hx-swap="innerHTML" hx-push-url="true" title="Quincena anterior" aria-label="Quincena anterior">←</button>
+  <span class="period-range">{{ start.day }} — {{ end.day }} de {% if end.month == 1 %}enero{% elif end.month == 2 %}febrero{% elif end.month == 3 %}marzo{% elif end.month == 4 %}abril{% elif end.month == 5 %}mayo{% elif end.month == 6 %}junio{% elif end.month == 7 %}julio{% elif end.month == 8 %}agosto{% elif end.month == 9 %}septiembre{% elif end.month == 10 %}octubre{% elif end.month == 11 %}noviembre{% else %}diciembre{% endif %} {{ end.year }}</span>
+  <a class="today-link" href="/app?start={{ today_start.isoformat() }}" hx-get="/app?start={{ today_start.isoformat() }}" hx-target="#app" hx-swap="innerHTML" hx-push-url="true">hoy</a>
+  <button hx-get="/app?start={{ move_start_next }}" hx-target="#app" hx-swap="innerHTML" hx-push-url="true" title="Quincena siguiente" aria-label="Quincena siguiente">→</button>
+</div>
+<section class="summary" id="summary">
+  <aside class="welcome">
+    <b>{{ greeting }}, Aimlost</b>
+    <small>{{ weekday }}, {{ today.day }} de {{ today.month|month_es }}</small>
+  </aside>
+  <div class="hand-balance {% if balance < 0 %}negative{% else %}positive{% endif %}">
+    {% if metrics.opening %}<span>Saldo inicial <strong data-counter="{{ metrics.opening }}">{{ metrics.opening|money }}</strong></span>{% endif %}
+    <span>Entró <strong data-counter="{{ income }}">{{ income|money }}</strong></span>
+    <span>Salió <strong data-counter="{{ expense }}">{{ expense|money }}</strong></span>
+    <span class="hand-queda">Queda <strong data-counter="{{ balance }}">{{ balance|money }}</strong></span>
+  </div>
+  <aside class="signal {{ light }}" title="Rojo si el disponible es negativo. Ámbar si queda hasta el 10 % de los ingresos más el saldo inicial positivo. Verde por encima del 10 %.">
+    <b>{{ label }}</b>
+    <small>{% if metrics.state=='current' %}{{ metrics.days_remaining }} {{ 'día restante' if metrics.days_remaining==1 else 'días restantes' }}, contando hoy{% else %}Quincena {{ 'anterior' if metrics.state=='past' else 'futura' }}{% endif %}</small>
+  </aside>
+</section>
+{% if goals %}<div class="goal-ribbon">
+{% for g in goals %}
+{% set pct=100*g.saved//g.target_cents if g.target_cents else 0 %}
+<button hx-get="/panel/metas?start={{ start }}" hx-target="#panel-content" class="goal-mark" title="{{ g.saved|money }} de {{ g.target_cents|money }}"><span>{{ g.name }}</span><i><em style="width:{{ [100,pct]|min }}%"></em></i>{{ pct }}%{% if pct>=100 %} ✓{% endif %}</button>
+{% endfor %}</div>{% endif %}
+<section class="availability-strip" aria-label="Disponibilidad financiera">
+  <span>Periodo
+    <strong>{% if metrics.state == 'past' %}pasado{% elif metrics.state == 'future' %}futuro{% else %}actual{% endif %}</strong>
+  </span>
+  {% if metrics.reserved %}<span>Pendiente anterior <strong>{{ metrics.reserved|money }}</strong></span>{% endif %}
+  <span>Disponible real
+    <strong class="{% if metrics.available < 0 %}negative{% else %}positive{% endif %}" data-counter="{{ metrics.available }}">{{ metrics.available|money }}</strong>
+  </span>
+  <span>Fijos pendientes <strong data-counter="{{ metrics.pending_fixed }}">{{ metrics.pending_fixed|money }}</strong></span>
+  <span>Tarjetas por pagar <strong data-counter="{{ metrics.credit_pending }}">{{ metrics.credit_pending|money }}</strong></span>
+  <span>Ahorro pendiente <strong data-counter="{{ metrics.savings_pending }}">{{ metrics.savings_pending|money }}</strong></span>
+  <span>Diario restante
+    <strong>{% if metrics.daily is not none %}{{ metrics.daily|money }}{% else %}—{% endif %}</strong>
+  </span>
+</section>
+{% include "continuidad.html" %}
+<section class="notebook" id="main-sheet" data-period-start="{{ start.isoformat() }}" data-period-end="{{ end.isoformat() }}">
+  <h1 class="quincena-title">Quincena del {{ start.day }} al {{ end.day }} de {% if end.month == 1 %}enero{% elif end.month == 2 %}febrero{% elif end.month == 3 %}marzo{% elif end.month == 4 %}abril{% elif end.month == 5 %}mayo{% elif end.month == 6 %}junio{% elif end.month == 7 %}julio{% elif end.month == 8 %}agosto{% elif end.month == 9 %}septiembre{% elif end.month == 10 %}octubre{% elif end.month == 11 %}noviembre{% else %}diciembre{% endif %} {{ end.year }}</h1>
+  <div class="ledger">
+    {% for r in tx %}
+    <article class="movement" data-typer data-transaction-id="{{ r.id }}" {% if new_transaction_id|string == r.id|string %}data-new-transaction="true"{% endif %}>
+      <span class="date">[{{ r.date[8:10] }}-{{ {'01':'ene','02':'feb','03':'mar','04':'abr','05':'may','06':'jun','07':'jul','08':'ago','09':'sep','10':'oct','11':'nov','12':'dic'}[r.date[5:7]] }}]</span>
+      <strong class="{{ r.kind }}">{{ '+' if r.kind == 'income' else '-' }} {{ r.amount_cents|money }}</strong>
+      <span class="desc">{{ r.description }} <small>/ {{ r.category }}</small></span>
+    </article>
+    {% else %}
+    <p class="empty">Sin movimientos en esta quincena.</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="fixed-strip" id="fixed-strip">
+  {% for item in fixed_items %}
+  <article class="fixed-row {% if item.paid %}paid{% endif %}" id="fixed-{{ item.row.id }}">
+    <button class="fixed-toggle" hx-post="/fixed/{{ item.row.id }}/toggle?start={{ start.isoformat() }}" hx-vals='{"year":"{{ item.due.year }}","month":"{{ item.due.month }}"}' hx-target="#app" hx-swap="innerHTML">
+      {{ '✓' if item.paid else '○' }}
+    </button>
+    <span class="fixed-date">{{ item.due.day }}-{% if item.due.month == 1 %}ene{% elif item.due.month == 2 %}feb{% elif item.due.month == 3 %}mar{% elif item.due.month == 4 %}abr{% elif item.due.month == 5 %}may{% elif item.due.month == 6 %}jun{% elif item.due.month == 7 %}jul{% elif item.due.month == 8 %}ago{% elif item.due.month == 9 %}sep{% elif item.due.month == 10 %}oct{% elif item.due.month == 11 %}nov{% else %}dic{% endif %}</span>
+    <strong>{{ item.row.name }}</strong>
+    <span>{{ item.row.amount_cents|money }}</span>
+    {% if item.paid %}<b class="stamp">PAGADO</b>{% endif %}
+  </article>
+  {% endfor %}
+</section>

@@ -1,0 +1,54 @@
+<section class="command-panel">
+  <h2>calendario financiero · {{ calendar_month_name }} {{ calendar_year }}</h2>
+  <nav class="calendar-controls" aria-label="Navegar meses">
+    <button type="button" hx-get="/panel/calendario?start={{ start.isoformat() }}&month={{ calendar_previous }}" hx-target="#panel-content" hx-swap="innerHTML" aria-label="Mes anterior">←</button>
+    <span>{{ calendar_month_name }} {{ calendar_year }}</span>
+    <button type="button" hx-get="/panel/calendario?start={{ start.isoformat() }}&month={{ calendar_next }}" hx-target="#panel-content" hx-swap="innerHTML" aria-label="Mes siguiente">→</button>
+  </nav>
+  <table class="calendar-grid" aria-label="Calendario de vencimientos, mensualidades y días de pago">
+    <thead><tr>
+      {% for day in ("Lun","Mar","Mié","Jue","Vie","Sáb","Dom") %}
+      <th class="calendar-weekday" scope="col">{{ day }}</th>
+      {% endfor %}
+    </tr></thead>
+    <tbody>
+      {% for week in calendar_cells|batch(7) %}
+      <tr>
+        {% for cell in week %}
+        {% if cell %}
+        <td class="calendar-day" aria-label="{{ cell.day }} de {{ calendar_month_name }}">
+          <b>{{ cell.day }}</b>
+          {% for item in cell.entries %}
+          <span class="calendar-event {{ item.kind }}{% if item.paid %} paid{% endif %}">
+            {{ item.name }}{% if item.amount_cents is not none %} · {{ item.amount_cents|money }}{% endif %}
+            {% if item.card_alias %}<small> · {{ item.card_alias }}</small>{% endif %}
+            {% if item.paid %} ✓{% endif %}
+          </span>
+          {% endfor %}
+        </td>
+        {% else %}
+        <td class="calendar-day outside" aria-hidden="true"></td>
+        {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="/preferences?start={{ start.isoformat() }}" class="calendar-settings">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="month" value="{{ '%04d-%02d'|format(calendar_year,calendar_month_number) }}">
+    <fieldset>
+      <legend>Preferencias de libreta</legend>
+      <label><input type="checkbox" name="night_mode" value="1" {% if preferences.night_mode %}checked{% endif %}> modo nocturno · papel oscuro y tinta clara</label>
+      <label><input type="checkbox" name="sounds_enabled" value="1" {% if preferences.sounds_enabled %}checked{% endif %}> sonidos locales · papel, teclas y sello</label>
+    </fieldset>
+    <label>Día de pago 1
+      <input type="number" name="payday_first" min="1" max="31" value="{{ preferences.payday_first }}" required>
+    </label>
+    <label>Día de pago 2
+      <input type="number" name="payday_second" min="1" max="31" value="{{ preferences.payday_second }}" required>
+    </label>
+    <button type="submit">guardar preferencias</button>
+    <p class="note">Los días que no existan en un mes se muestran en su último día. El audio se genera sin red y permanece apagado hasta activarlo.</p>
+  </form>
+</section>

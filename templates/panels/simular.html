@@ -1,0 +1,29 @@
+<section class="command-panel">
+  <h2>simulación de compra</h2>
+  <p>{{ simulation_description }} · <strong>{{ simulation_amount|money }}</strong></p>
+  <dl class="summary-list">
+    <dt>Disponible real antes</dt><dd>{{ simulation.available|money }}</dd>
+    <dt>Disponible real después</dt><dd class="{% if simulation.available_after < 0 %}negative{% else %}positive{% endif %}">{{ simulation.available_after|money }}</dd>
+    <dt>Disponible consumido</dt>
+    <dd>{% if simulation.consumed_percent is not none %}{{ simulation.consumed_percent }}%{% else %}No calculable con disponible ≤ $0.00{% endif %}</dd>
+    <dt>Presupuesto diario antes</dt><dd>{% if simulation.daily is not none %}{{ simulation.daily|money }}{% else %}—{% endif %}</dd>
+    <dt>Presupuesto diario después</dt><dd>{% if simulation.daily_after is not none %}{{ simulation.daily_after|money }}{% else %}—{% endif %}</dd>
+    <dt>Pendientes anteriores ya reservados</dt><dd>{{ simulation.reserved|money }}</dd>
+    <dt>Compromisos fijos</dt><dd>{{ simulation.pending_fixed|money }} · sin cambio</dd>
+    <dt>Mensualidades pendientes</dt><dd>{{ simulation.credit_pending|money }} · sin cambio</dd>
+    <dt>Ahorro pendiente de metas</dt><dd>{{ simulation.savings_pending|money }} · sin cambio</dd>
+    <dt>Abonos reales a metas</dt><dd>{{ simulation.goal_contributions|money }} · sin cambio</dd>
+  </dl>
+  {% if start == today_start %}
+  <p class="note">La simulación no guarda nada. Solo al confirmar se registra una vez como gasto. Si el disponible ya es cero o negativo, la compra se muestra como déficit y no se calcula un porcentaje engañoso.</p>
+  <form id="simulation-confirmation" method="post" action="/simulation/record?start={{ start.isoformat() }}">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="simulation_id" value="{{ simulation_id }}">
+    <input type="hidden" name="amount" value="{{ simulation_amount|decimal_amount }}">
+    <input type="hidden" name="description" value="{{ simulation_description }}">
+    <button type="submit">confirmar y registrar una vez</button>
+  </form>
+  {% else %}
+  <p>Vista previa de la quincena seleccionada. Vuelve a hoy para simular y registrar una compra actual.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ICP - Abrir</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-sheet">
+    <h1>root@icp:~$</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    {% if blocked %}<p class="warning">Vuelve a intentarlo en <span id="countdown">{{ seconds }}</span>s</p>{% endif %}
+    <form method="post" action="/login" class="auth-form">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Contraseña
+        <input type="password" name="password" autocomplete="current-password" required {% if blocked %}disabled{% endif %}>
+      </label>
+      <button type="submit" {% if blocked %}disabled{% endif %}>Abrir libreta</button>
+    </form>
+  </main>
+  {% if blocked %}
+  <script>
+    let n={{ seconds }};
+    const timer = setInterval(() => {
+      if (--n <= 0) {
+        clearInterval(timer);
+        window.location.replace("/login");
+      } else {
+        document.getElementById("countdown").textContent = n;
+      }
+    }, 1000);
+  </script>
+  {% endif %}
+</body>
+</html>

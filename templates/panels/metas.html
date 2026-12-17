@@ -1,0 +1,46 @@
+<section class="command-panel">
+  <h2>metas de ahorro</h2>
+  <form method="post" action="/goals/create?start={{ start.isoformat() }}" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input name="name" placeholder="meta" required>
+    <input name="target" inputmode="decimal" placeholder="$ objetivo" required>
+    <button type="submit">crear meta</button>
+  </form>
+  <div class="goal-list">
+    {% for g in goals %}
+    {% set pct = (100*g.saved//g.target_cents) if g.target_cents else 0 %}
+    <article>
+      <h3>{{ g.name }}</h3>
+      {% if g.target_cents > 0 and g.saved >= g.target_cents %}
+      <p class="achievement unlocked" role="status">✦ Objetivo alcanzado con aportaciones registradas</p>
+      {% else %}
+      <p class="achievement">En camino · el logro se activa al llegar al objetivo con abonos reales</p>
+      {% endif %}
+      <div class="progress"><span style="width:{{ [pct,100]|min }}%"></span></div>
+      <p>{{ g.saved|money }} de {{ g.target_cents|money }} ({{ pct }}%)</p>
+      <form method="post" action="/goals/{{ g.id }}/contribute?start={{ start.isoformat() }}" class="line-form compact">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input name="amount" inputmode="decimal" placeholder="abono" required>
+        <input name="date" type="date" value="{{ today.isoformat() }}" required>
+        <button type="submit">abonar</button>
+      </form>
+      <form method="post" action="/goals/{{ g.id }}/delete?start={{ start.isoformat() }}">
+        <input type="hidden" name="_csrf" value="{{ csrf }}"><button class="danger">archivar</button>
+      </form>
+    </article>
+    {% else %}
+    <p class="empty">Sin metas todavía.</p>
+    {% endfor %}
+  </div>
+  <p>Archivar conserva los movimientos anteriores.</p>
+  {% if archived_goals %}
+  <details><summary>Archivo</summary>
+    {% for item in archived_goals %}
+    <form method="post" class="line-form" action="/goals/{{ item.id }}/reactivate?start={{ start.isoformat() }}">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <span>{{ item.name }}</span><button type="submit">reactivar</button>
+    </form>
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>

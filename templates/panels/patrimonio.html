@@ -1,0 +1,37 @@
+<section class="command-panel journal">
+<h2>Patrimonio neto</h2>
+<b class="ink-total" data-counter="{{ assets-debt }}">{{ (assets-debt)|money }}</b>
+<p>Activos {{ assets|money }} · Deudas {{ debt|money }}</p>
+<p>Saldos actuales, independientes de la quincena. Usa el mismo tipo y nombre para actualizar un saldo.</p>
+<h3>Evolución registrada</h3>
+{% if wealth_points %}
+<svg class="plot wealth-plot" viewBox="0 0 480 198" role="img" aria-label="Evolución del patrimonio neto desde el primer saldo registrado">
+<path d="M10 165 Q190 162 470 165" fill="none" stroke="currentColor"/>
+{% if wealth_points|length > 1 %}
+<polyline class="wealth-line" points="{% for point in wealth_points %}{{ ' ' if not loop.first else '' }}{{ '%.2f'|format(point.x) }},{{ '%.2f'|format(point.y) }}{% endfor %}"/>
+{% endif %}
+{% for point in wealth_points %}
+<circle class="wealth-point" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.row.recorded_at }} · {{ point.row.net_cents|money }}</title></circle>
+{% endfor %}
+</svg>
+<div class="history-list wealth-history" aria-label="Saldos netos registrados">
+{% for snapshot in wealth_history|reverse %}
+<p>{{ snapshot.recorded_at }} · {{ snapshot.net_cents|money }}</p>
+{% endfor %}
+</div>
+{% else %}
+<p class="note">La evolución empezará cuando guardes o quites un saldo. No se reconstruyen fechas anteriores.</p>
+{% endif %}
+<form method="post" action="/journal/patrimonio?start={{ start }}" class="accounts">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<select aria-label="Tipo" name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select>
+<input name="account" placeholder="Nombre de cuenta" aria-label="Cuenta" maxlength="60" required>
+<input name="amount" type="number" min="0" step=".01" required placeholder="Saldo MXN" aria-label="Saldo MXN">
+<button>Guardar saldo</button></form>
+{% for a in accounts %}
+<form class="account-row" method="post" action="/journal/patrimonio?start={{ start }}">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<span>{{ a.kind }} · {{ a.name }}</span><b>{{ a.cents|money }}</b>
+<button class="danger" name="remove" value="{{ a.id }}">quitar</button></form>
+{% endfor %}
+</section>

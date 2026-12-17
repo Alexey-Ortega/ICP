@@ -1,0 +1,16 @@
+<section class="command-panel">
+  <h2>ahorro planificado</h2>
+  <p>Plan de esta quincena: {{ metrics.planned_savings|money }}</p>
+  <p>Abonado a metas en esta quincena: {{ metrics.goal_contributions|money }}</p>
+  <p>Pendiente de ahorrar: {{ metrics.savings_pending|money }}</p>
+  <p>Acumulado en todas las metas: {{ saved_total|money }}</p>
+  <form method="post" action="/savings/plan?start={{ start.isoformat() }}" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="start" value="{{ start.isoformat() }}">
+    <label>Plan quincenal
+      <input name="amount" inputmode="decimal" placeholder="$0.00" required>
+    </label>
+    <button type="submit">guardar plan</button>
+  </form>
+  <p class="note">Los abonos ya registrados cuentan como salidas; solo se descuenta el plan aún pendiente.</p>
+</section>

@@ -1,0 +1,26 @@
+[Unit]
+Description=ICP - Libreta financiera
+After=network.target
+
+[Service]
+Type=simple
+User=icp
+Group=icp
+WorkingDirectory=/opt/icp
+StateDirectory=icp
+StateDirectoryMode=0700
+Environment=ICP_DATA_DIR=/var/lib/icp
+Environment=ICP_ENV=production
+Environment=ICP_DEV_AUTOLOGIN=0
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/icp/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

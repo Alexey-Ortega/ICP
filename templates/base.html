@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ICP v0.4 - Planificación financiera</title>
+  <meta name="theme-color" content="#1d4e89">
+  <script src="/static/vendor/htmx.min.js"></script>
+  <script defer src="/static/vendor/alpine.min.js"></script>
+  <script src="/static/vendor/gsap.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body x-data="{modal:null}" data-theme="{{ 'night' if preferences.night_mode else 'day' }}" data-sounds="{{ preferences.sounds_enabled }}" hx-headers='{"X-CSRF-Token":"{{ csrf }}"}'>
+  <div class="desktop">
+    <header class="terminal-head">
+      <span id="terminal-path">root@icp:~/quincena-{{ start.isoformat() }}$</span>
+      {% if dev_access %}
+      <span>pruebas · acceso local</span>
+      {% else %}
+      <form method="post" action="/logout" class="logout">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button type="submit">cerrar sesión</button>
+      </form>
+      {% endif %}
+    </header>
+    <nav class="commands" aria-label="Comandos">
+      <button hx-get="/panel/gastos?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">gastos</button>
+      <button hx-get="/panel/metas?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">metas</button>
+      <button hx-get="/panel/fijos?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">fijos</button>
+      <button hx-get="/panel/resumen?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">resumen</button>
+      <button hx-get="/panel/tarjetas?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">tarjetas</button>
+      <button hx-get="/panel/proyeccion?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">proyección</button>
+      <button hx-get="/panel/presupuestos?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">presupuestos</button>
+      <button hx-get="/panel/historial?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">historial</button>
+      <button hx-get="/panel/comparar?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">comparar</button>
+      <button hx-get="/panel/ahorro?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">ahorro</button>
+      <button hx-get="/panel/calendario?start={{ start.isoformat() }}&month={{ start.strftime('%Y-%m') }}" hx-target="#panel-content" hx-swap="innerHTML">calendario</button>
+      {% for key,title in [("estadisticas","estadísticas"),("patrimonio","patrimonio"),("cierre","cierre")] %}
+      <button hx-get="/panel/{{ key }}?start={{ start }}" hx-target="#panel-content">{{ title }}</button>
+      {% endfor %}
+      <button hx-get="/panel/ayuda?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">ayuda</button>
+      <button type="button" data-terminal-command="hoy">hoy</button>
+      <button hx-get="/panel/respaldos?start={{ start.isoformat() }}" hx-target="#panel-content" hx-swap="innerHTML">respaldos</button>
+    </nav>
+    <main id="app">
+      {% block content %}{% endblock %}
+    </main>
+    <aside id="panel" class="panel" aria-label="Hoja de comandos">
+      <button type="button" id="panel-close" class="panel-close" aria-label="Cerrar hoja">×</button>
+      <div id="panel-content"></div>
+    </aside>
+    <form class="terminal-line" id="terminal-line" autocomplete="off">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label for="terminal-input">$ _</label>
+      <input id="terminal-input" name="command" aria-label="Comando ICP" data-today="{{ today.isoformat() }}" data-today-start="{{ today_start.isoformat() }}" placeholder="ayuda · gastos · saldo · disponible · presupuesto comida 1500 · - 100 comida tacos">
+    </form>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

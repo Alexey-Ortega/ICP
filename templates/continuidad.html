@@ -1,0 +1,30 @@
+{% set prev = previous_metrics %}
+{% if prior_rows or metrics.opening or metrics.reserved %}
+<details class="carry">
+  <summary>
+    <b>{{ previous_start.day }}–{{ previous_end.day }} de {{ previous_start.month|month_es }} {{ previous_start.year }}</b>
+    <span>Ingresos {{ prev.income|money }}</span>
+    <span>Gastado {{ (prev.expenses-prev.goal_contributions)|money }}</span>
+    <span>A metas {{ prev.goal_contributions|money }}</span>
+    <strong>Saldo que pasa {{ metrics.opening|money }}</strong>
+  </summary>
+  <div class="carry-body">
+    <p>Saldo previo {{ prev.opening|money }} + ingresos {{ prev.income|money }} − salidas {{ prev.expenses|money }} = <b>{{ metrics.opening|money }}</b>. Los abonos a metas ya están incluidos en las salidas.</p>
+    {% if previous_end >= today %}<p>Estimación con lo registrado hasta el {{ previous_end.day }} de {{ previous_end.month|month_es }}. Se actualiza al cambiar cualquier movimiento.</p>{% endif %}
+    {% if metrics.reserved %}<p>Ya se reservaron {{ metrics.prior_fixed|money }} de fijos anteriores de este mes y {{ metrics.prior_credit|money }} de cuotas anteriores. Revisa los pagos pendientes antes de comprometer más dinero.</p>{% endif %}
+    {% if metrics.available < 0 %}
+      <p>Faltan {{ metrics.available|abs|money }} para cubrir lo previsto. Revisa qué gastos puedes aplazar.</p>
+    {% elif prev.savings_pending %}
+      <p>Del plan anterior quedaron {{ prev.savings_pending|money }} sin aportar. Si decides retomarlo, puedes actualizar el plan de ahorro de esta quincena.</p>
+    {% elif prev.budgets|selectattr('percentage','gt',100)|list %}
+      {% for b in prev.budgets if b.percentage > 100 %}<p>En {{ b.category }} superaste el límite por {{ (b.spent_cents-b.limit_cents)|money }}. Revisa esa categoría al planear esta quincena.</p>{% endfor %}
+    {% elif metrics.available > 0 and not prev.goal_contributions and not metrics.savings_pending and not metrics.goal_contributions %}
+      <p>Quedan {{ metrics.available|money }} tras los compromisos. Si quieres apartar una parte, define un importe en «ahorro».</p>
+    {% endif %}
+    {% for row in prior_rows %}
+      <div class="carry-line"><time>{{ row.date }}</time><span>{{ row.description }}</span><b>{{ '+' if row.kind=='income' else '−' }} {{ row.amount_cents|money }}</b></div>
+    {% else %}<p>El saldo viene de quincenas anteriores. En esta no hubo movimientos.</p>{% endfor %}
+    <a href="/app?start={{ previous_start }}">Abrir quincena anterior completa →</a>
+  </div>
+</details>
+{% endif %}

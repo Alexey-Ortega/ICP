@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ICP - Crear base</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-sheet">
+    <h1>CREAR BASE ICP</h1>
+    <p class="warning">Esta contraseña cifra la base y todos los respaldos. No existe reseteo ni recuperación. Si la olvidas, perderás tus datos.</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form method="post" action="/setup" class="auth-form">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Contraseña fuerte
+        <input type="password" name="password" autocomplete="new-password" minlength="12" required>
+      </label>
+      <label>Confirmar contraseña
+        <input type="password" name="password_confirm" autocomplete="new-password" minlength="12" required>
+      </label>
+      <button type="submit">Crear base cifrada</button>
+    </form>
+  </main>
+</body>
+</html>

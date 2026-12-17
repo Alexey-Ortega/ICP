@@ -1,0 +1,40 @@
+# Personal finance data and encrypted backups
+/data/
+*.dbc
+*.dbc-wal
+*.dbc-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Local Python environments and generated files
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor and OS noise
+.DS_Store
+*.swp
+*.swo
+
+# Local configuration, financial exports and private assets
+.env
+.env.*
+!.env.example
+/screenshots/
+/backups/
+*.sqlite*
+*.db-*
+*.dbc-*
+*.log
+*.pem
+*.key
+session_secret
+login_attempts.json
+*.csv
+*.xlsx
+*.tar.gz
+*.zip

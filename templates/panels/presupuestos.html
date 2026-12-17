@@ -1,0 +1,27 @@
+<section class="command-panel">
+  <h2>presupuestos por categoría</h2>
+  <form method="post" action="/budgets/set?start={{ start.isoformat() }}" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="start" value="{{ start.isoformat() }}">
+    <input name="category" list="known-categories" placeholder="categoría nueva o existente" required>
+    <datalist id="known-categories">
+      {% for budget in metrics.budgets %}<option value="{{ budget.category }}">{% endfor %}
+      <option value="Comida"><option value="Transporte"><option value="Entretenimiento">
+      <option value="Salud"><option value="Servicios"><option value="Otros">
+    </datalist>
+    <input name="amount" inputmode="decimal" placeholder="límite quincenal" required>
+    <button type="submit">guardar límite</button>
+  </form>
+  <div class="budget-list">
+    {% for budget in metrics.budgets %}
+    <article class="budget-row {{ budget.level }}">
+      <strong>{{ budget.category }}</strong>
+      <span>{{ budget.spent_cents|money }} gastados de {{ budget.limit_cents|money }}</span>
+      <span>{{ budget.percentage }}%</span>
+      <div class="progress"><span style="width:{{ [budget.percentage,100]|min }}%"></span></div>
+    </article>
+    {% else %}
+    <p class="empty">Define límites para hacer seguimiento del consumo. Las categorías pueden ser personalizadas.</p>
+    {% endfor %}
+  </div>
+</section>

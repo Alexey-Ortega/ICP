@@ -1,0 +1,26 @@
+<section class="command-panel">
+  <h2>proyección al cierre de mes</h2>
+  <p>Del {{ projection.start.isoformat() }} al {{ projection.end.isoformat() }}. Proyección desde hoy, {{ projection.today.isoformat() }}.</p>
+  <dl class="summary-list">
+    <dt>Saldo al inicio del mes</dt><dd>{{ projection.opening|money }}</dd>
+    <dt>Saldo acumulado a hoy</dt><dd>{{ projection.actual_balance|money }}</dd>
+    <dt>Ingresos registrados al día de hoy</dt><dd>{{ projection.actual_income|money }}</dd>
+    <dt>Gastos registrados al día de hoy</dt><dd>{{ projection.actual_expenses|money }}</dd>
+    <dt>Ingresos futuros ya registrados</dt><dd>{{ projection.scheduled_income|money }}</dd>
+    <dt>Gastos futuros ya registrados</dt><dd>{{ projection.scheduled_expenses|money }}</dd>
+    <dt>Compromisos pendientes hasta fin de mes</dt><dd>{{ projection.commitments_total|money }}</dd>
+    <dt>Saldo proyectado al cierre</dt>
+    <dd class="{% if projection.projected_balance < 0 %}negative{% else %}positive{% endif %}">
+      {{ projection.projected_balance|money }}
+    </dd>
+  </dl>
+  <h3>compromisos y supuestos</h3>
+  <ul class="planning-list">
+    {% for item in projection.commitments %}
+    <li>{{ item.date.isoformat() }} · {{ item.kind }} · {{ item.name }} · {{ item.amount_cents|money }}</li>
+    {% else %}
+    <li>No hay compromisos pendientes identificados para el resto del mes.</li>
+    {% endfor %}
+  </ul>
+  <p class="note">El saldo incluye los movimientos anteriores al mes. La proyección asume cero ingresos futuros no registrados. Los fijos pagados ya están en gastos reales; las mensualidades se cuentan solo si siguen pendientes y vencen hasta el fin de mes; los pagos ya abonados y las metas aportadas no se vuelven a descontar.</p>
+</section>

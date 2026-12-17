@@ -1,0 +1,14 @@
+<section class="command-panel">
+  <h2>comparar quincenas</h2>
+  <dl class="summary-list">
+    <dt>Actual · {{ start.day }} de {{ start.month|month_es }} {{ start.year }}</dt>
+    <dd>{{ metrics.expenses|money }} de salidas registradas</dd>
+    <dt>Anterior · {{ previous_start.day }} de {{ previous_start.month|month_es }} {{ previous_start.year }}</dt>
+    <dd>{{ previous_metrics.expenses|money }} de salidas registradas</dd>
+    <dt>Diferencia (actual − anterior)</dt><dd>{{ previous_comparison|money }}</dd>
+    <dt>Consumo del mes actual</dt><dd>{{ month_expense|money }}</dd>
+    <dt>Consumo del mes previo</dt><dd>{{ previous_month_expense|money }}</dd>
+    <dt>Diferencia mensual</dt><dd>{{ month_comparison|money }}</dd>
+  </dl>
+  <p>Las aportaciones a metas se distinguen del consumo habitual en el resumen.</p>
+</section>

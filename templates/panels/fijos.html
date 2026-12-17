@@ -1,0 +1,41 @@
+<section class="command-panel">
+  <h2>gastos fijos mensuales</h2>
+  <form method="post" action="/fixed/create?start={{ start.isoformat() }}" class="line-form">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input name="name" placeholder="nombre" required>
+    <input name="category" placeholder="categoría" required>
+    <input name="amount" inputmode="decimal" placeholder="$0.00" required>
+    <input name="due_day" type="number" min="1" max="31" placeholder="día" required>
+    <button type="submit">agregar fijo</button>
+  </form>
+  <div class="crud-list">
+    {% for f in fixed_items %}
+    <article>
+      <form method="post" action="/fixed/{{ f.row.id }}/edit?start={{ start.isoformat() }}" class="line-form compact">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input name="name" value="{{ f.row.name }}">
+        <input name="category" value="{{ f.row.category }}">
+        <input name="amount" value="{{ f.row.amount_cents|decimal_amount }}">
+        <input name="due_day" type="number" min="1" max="31" value="{{ f.row.due_day }}">
+        <button type="submit">guardar</button>
+      </form>
+      <form method="post" action="/fixed/{{ f.row.id }}/delete?start={{ start.isoformat() }}">
+        <input type="hidden" name="_csrf" value="{{ csrf }}"><button class="danger">archivar</button>
+      </form>
+    </article>
+    {% else %}
+    <p class="empty">No hay fijos con vencimiento en esta quincena.</p>
+    {% endfor %}
+  </div>
+  <p>Archivar conserva los movimientos anteriores.</p>
+  {% if archived_fixed %}
+  <details><summary>Archivo</summary>
+    {% for item in archived_fixed %}
+    <form method="post" class="line-form" action="/fixed/{{ item.id }}/reactivate?start={{ start.isoformat() }}">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <span>{{ item.name }}</span><button type="submit">reactivar</button>
+    </form>
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>
