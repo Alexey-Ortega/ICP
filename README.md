@@ -2,9 +2,25 @@
 
 ICP (Iniciativa Crecimiento Personal) es una libreta de finanzas personales para una sola persona. Funciona localmente con FastAPI, Jinja, HTMX y SQLite cifrado mediante SQLCipher. La interfaz, scripts y pruebas no consultan servicios externos.
 
-## Ejecutar
+Registra gastos e ingresos en pesos mexicanos, consulta cuánto queda para la quincena y organiza metas, pagos fijos y tarjetas. Cada instalación comienza con una libreta vacía.
 
-Desde la carpeta del proyecto:
+**Uso personal gratuito.** Puedes instalar y adaptar ICP para tus propias finanzas. Consulta la [licencia de uso personal](LICENSE) y los [avisos de terceros](THIRD_PARTY.md) antes de compartirlo o darle otro uso.
+
+## Primera instalación en Linux
+
+Necesitas Git, Python 3 con soporte para entornos virtuales y conexión para descargar las dependencias. Instalación probada en Linux x86-64 con Python 3.14.
+
+```bash
+git clone https://github.com/Alexey-Ortega/ICP.git
+cd ICP
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+## Volver a abrir ICP
+
+Desde la carpeta del proyecto ejecuta el siguiente comando.
 
 ```bash
 .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
@@ -128,6 +144,7 @@ En **tarjetas**, registra alias, límite y días de corte/pago; captura compras 
 ## Pruebas
 
 ```bash
+.venv/bin/python -m playwright install chromium
 .venv/bin/pytest -q
 ```
 
